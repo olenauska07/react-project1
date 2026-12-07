@@ -1,0 +1,37 @@
+.survey-form {
+  max-width: 640px;
+  padding: 1.5rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.survey-form__hint {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.survey-form__required {
+  color: var(--color-error);
+}
+
+.survey-form__submit {
+  padding: 0.625rem 1.25rem;
+  font: inherit;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--color-primary);
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.survey-form__submit:hover {
+  filter: brightness(0.95);
+}
+
+.survey-form__success {
+  margin: 1rem 0 0;
+  font-weight: 500;
+  color: var(--color-success);
+}
