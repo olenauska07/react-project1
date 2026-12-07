@@ -4,7 +4,7 @@ import QuestionField from '../components/QuestionField.tsx'
 import { questions } from '../config/questions.ts'
 import type { QuestionId, QuestionSection } from '../types/survey.ts'
 import { validateForm } from '../utils/validation.ts'
-import type { FormErrors, FormValues } from '../utils/validation.ts'
+import type { FormErrors, FormValue, FormValues } from '../utils/validation.ts'
 import './SurveyPage.css'
 
 const SECTION_ORDER: QuestionSection[] = [
@@ -32,7 +32,7 @@ function SurveyPage() {
   const [submitted, setSubmitted] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
 
-  const handleChange = (id: QuestionId, value: string) => {
+  const handleChange = (id: QuestionId, value: FormValue) => {
     const nextValues = { ...values, [id]: value }
     setValues(nextValues)
     setIsSuccess(false)
