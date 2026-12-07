@@ -1,63 +1,79 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import QuestionField from '../components/QuestionField.tsx'
-import { questions } from '../config/questions.ts'
-import type { QuestionId, QuestionSection } from '../types/survey.ts'
+import { sectionTitles } from '../config/questions.ts'
+import type { Question, QuestionId } from '../types/survey.ts'
+import { addResponse } from '../utils/storage.ts'
+import {
+  applyFieldChange,
+  buildResponse,
+  getActiveQuestions,
+  getSelectedPetType,
+} from '../utils/surveyForm.ts'
 import { validateForm } from '../utils/validation.ts'
-import type { FormErrors, FormValues } from '../utils/validation.ts'
+import type { FormErrors, FormValue, FormValues } from '../utils/validation.ts'
 import './SurveyPage.css'
 
-const SECTION_ORDER: QuestionSection[] = [
-  'common_start',
-  'dog',
-  'cat',
-  'other',
-  'common_end',
-]
-
-// У T-03 у формі лише спільні секції; секція обраної тварини підключається в T-04.
-// Сортування за секцією гарантує, що common_end (питання №3) завжди останнє.
-const formQuestions = questions
-  .filter((q) => q.section === 'common_start' || q.section === 'common_end')
-  .sort(
-    (a, b) =>
-      SECTION_ORDER.indexOf(a.section) - SECTION_ORDER.indexOf(b.section) ||
-      a.order - b.order,
-  )
+type SubmitStatus = 'idle' | 'success' | 'error'
 
 function SurveyPage() {
   const formRef = useRef<HTMLFormElement>(null)
   const [values, setValues] = useState<FormValues>({})
   const [errors, setErrors] = useState<FormErrors>({})
   const [submitted, setSubmitted] = useState(false)
-  const [isSuccess, setIsSuccess] = useState(false)
+  const [status, setStatus] = useState<SubmitStatus>('idle')
 
-  const handleChange = (id: QuestionId, value: string) => {
-    const nextValues = { ...values, [id]: value }
+  const activeQuestions = getActiveQuestions(values)
+  const petType = getSelectedPetType(values)
+
+  const handleChange = (id: QuestionId, value: FormValue) => {
+    const nextValues = applyFieldChange(values, id, value)
     setValues(nextValues)
-    setIsSuccess(false)
-    if (submitted) setErrors(validateForm(formQuestions, nextValues))
+    setStatus('idle')
+    if (submitted) {
+      setErrors(validateForm(getActiveQuestions(nextValues), nextValues))
+    }
   }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setSubmitted(true)
 
-    const nextErrors = validateForm(formQuestions, values)
+    const nextErrors = validateForm(activeQuestions, values)
     setErrors(nextErrors)
 
-    const firstInvalid = formQuestions.find((q) => nextErrors[q.id])
+    const firstInvalid = activeQuestions.find((q) => nextErrors[q.id])
     if (firstInvalid) {
-      setIsSuccess(false)
+      setStatus('idle')
       formRef.current
         ?.querySelector<HTMLElement>(`[name="${firstInvalid.id}"]`)
         ?.focus()
       return
     }
 
-    // Збереження в localStorage з'явиться в T-04 разом із petAnswers.
-    setIsSuccess(true)
+    const response = buildResponse(values)
+    if (response === null || !addResponse(response)) {
+      setStatus('error')
+      return
+    }
+
+    setValues({})
+    setErrors({})
+    setSubmitted(false)
+    setStatus('success')
   }
+
+  const renderField = (question: Question) => (
+    <QuestionField
+      key={question.id}
+      question={question}
+      value={values[question.id] ?? (question.type === 'checkbox' ? [] : '')}
+      error={errors[question.id]}
+      onChange={handleChange}
+    />
+  )
+
+  const petQuestions = activeQuestions.filter((q) => q.section === petType)
 
   return (
     <section>
@@ -77,23 +93,38 @@ function SurveyPage() {
           — обов'язкове поле
         </p>
 
-        {formQuestions.map((question) => (
-          <QuestionField
-            key={question.id}
-            question={question}
-            value={values[question.id] ?? ''}
-            error={errors[question.id]}
-            onChange={handleChange}
-          />
-        ))}
+        {activeQuestions
+          .filter((q) => q.section === 'common_start')
+          .map(renderField)}
+
+        {petType && (
+          <section
+            className="survey-form__section"
+            aria-labelledby={`section-${petType}`}
+          >
+            <h2 id={`section-${petType}`} className="survey-form__section-title">
+              {sectionTitles[petType]}
+            </h2>
+            {petQuestions.map(renderField)}
+          </section>
+        )}
+
+        {activeQuestions
+          .filter((q) => q.section === 'common_end')
+          .map(renderField)}
 
         <button type="submit" className="survey-form__submit">
           Надіслати
         </button>
 
-        {isSuccess && (
+        {status === 'success' && (
           <p role="status" className="survey-form__success">
-            Форму заповнено коректно
+            Відповідь збережено. Дякуємо!
+          </p>
+        )}
+        {status === 'error' && (
+          <p role="alert" className="survey-form__error">
+            Не вдалося зберегти відповідь. Спробуйте ще раз.
           </p>
         )}
       </form>

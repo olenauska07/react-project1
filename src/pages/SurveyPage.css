@@ -35,3 +35,20 @@
   font-weight: 500;
   color: var(--color-success);
 }
+
+.survey-form__section {
+  margin: 1.5rem 0 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.survey-form__section-title {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+}
+
+.survey-form__error {
+  margin: 1rem 0 0;
+  font-weight: 500;
+  color: var(--color-error);
+}

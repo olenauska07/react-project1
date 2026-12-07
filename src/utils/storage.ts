@@ -41,7 +41,7 @@ const isPetAnswersValid = (petType: PetType, petAnswers: unknown): boolean => {
   return sectionQuestions.every((q) => isAnswerValid(q, petAnswers[q.id]))
 }
 
-const isSurveyResponse = (value: unknown): value is SurveyResponse => {
+export const isSurveyResponse = (value: unknown): value is SurveyResponse => {
   if (!isRecord(value)) return false
 
   const { id, submittedAt, respondentName, funnyStory, petType, petAnswers } =
