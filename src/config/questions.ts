@@ -1,4 +1,4 @@
-import type { Question, QuestionOption } from '../types/survey.ts'
+import type { PetType, Question, QuestionOption } from '../types/survey.ts'
 
 /** Варіанти, у яких збережене значення збігається з підписом. */
 const textOptions = (...labels: string[]): QuestionOption[] =>
@@ -188,3 +188,10 @@ export const questions: Question[] = [
     validation: { minLength: 20 },
   },
 ]
+
+/** Заголовки блоків питань для кожної тварини (виводяться як h2 у формі). */
+export const sectionTitles: Record<PetType, string> = {
+  dog: 'Про вашу собаку',
+  cat: 'Про вашого кота',
+  other: 'Про вашу тварину',
+}
