@@ -11,7 +11,7 @@ import {
   getSelectedPetType,
 } from '../utils/surveyForm.ts'
 import { validateForm } from '../utils/validation.ts'
-import type { FormErrors, FormValue, FormValues } from '../utils/validation.ts'
+import type { BadInputs, FormValue, FormValues } from '../utils/validation.ts'
 import './SurveyPage.css'
 
 type SubmitStatus = 'idle' | 'success' | 'error'
@@ -19,28 +19,50 @@ type SubmitStatus = 'idle' | 'success' | 'error'
 function SurveyPage() {
   const formRef = useRef<HTMLFormElement>(null)
   const [values, setValues] = useState<FormValues>({})
-  const [errors, setErrors] = useState<FormErrors>({})
+  const [badInputs, setBadInputs] = useState<BadInputs>({})
   const [submitted, setSubmitted] = useState(false)
   const [status, setStatus] = useState<SubmitStatus>('idle')
 
   const activeQuestions = getActiveQuestions(values)
   const petType = getSelectedPetType(values)
 
+  // Помилки похідні: показуються після першої спроби надіслати й оновлюються на льоту.
+  const errors = submitted
+    ? validateForm(activeQuestions, values, badInputs)
+    : {}
+
   const handleChange = (id: QuestionId, value: FormValue) => {
     const nextValues = applyFieldChange(values, id, value)
     setValues(nextValues)
     setStatus('idle')
-    if (submitted) {
-      setErrors(validateForm(getActiveQuestions(nextValues), nextValues))
-    }
+
+    // Поля, що зникли з форми (зміна тварини, visibleWhen), повертаються «чистими».
+    const activeIds = new Set(getActiveQuestions(nextValues).map((q) => q.id))
+    setBadInputs((prev) => {
+      const next: BadInputs = {}
+      for (const key of Object.keys(prev) as QuestionId[]) {
+        if (activeIds.has(key)) next[key] = true
+      }
+      return next
+    })
+  }
+
+  const handleBadInputChange = (id: QuestionId, hasBadInput: boolean) => {
+    setBadInputs((prev) => {
+      if ((prev[id] === true) === hasBadInput) return prev
+      const next = { ...prev }
+      if (hasBadInput) next[id] = true
+      else delete next[id]
+      return next
+    })
+    setStatus('idle')
   }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setSubmitted(true)
 
-    const nextErrors = validateForm(activeQuestions, values)
-    setErrors(nextErrors)
+    const nextErrors = validateForm(activeQuestions, values, badInputs)
 
     const firstInvalid = activeQuestions.find((q) => nextErrors[q.id])
     if (firstInvalid) {
@@ -58,7 +80,7 @@ function SurveyPage() {
     }
 
     setValues({})
-    setErrors({})
+    setBadInputs({})
     setSubmitted(false)
     setStatus('success')
   }
@@ -70,6 +92,7 @@ function SurveyPage() {
       value={values[question.id] ?? (question.type === 'checkbox' ? [] : '')}
       error={errors[question.id]}
       onChange={handleChange}
+      onBadInputChange={handleBadInputChange}
     />
   )
 
