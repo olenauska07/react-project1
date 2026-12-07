@@ -9,6 +9,9 @@ export type FormValues = Partial<Record<QuestionId, FormValue>>
 /** Помилки форми: лише поля з помилками. */
 export type FormErrors = Partial<Record<QuestionId, string>>
 
+/** Числові поля, у яких браузер зафіксував некоректне введення (validity.badInput). */
+export type BadInputs = Partial<Record<QuestionId, true>>
+
 const asString = (value: FormValue | undefined): string =>
   typeof value === 'string' ? value : ''
 
@@ -37,12 +40,15 @@ const requiredMessage = (question: Question): string => {
   }
 }
 
+const numberFormatMessage = (question: Question): string =>
+  question.validation?.integer ? 'Введіть ціле число' : 'Введіть число'
+
 const validateNumber = (question: Question, raw: string): string | null => {
   const { min, max, integer } = question.validation ?? {}
   const number = Number(raw.trim())
 
   if (!Number.isFinite(number) || (integer && !Number.isInteger(number))) {
-    return integer ? 'Введіть ціле число' : 'Введіть число'
+    return numberFormatMessage(question)
   }
 
   const belowMin = min !== undefined && number < min
@@ -71,7 +77,13 @@ export function isQuestionVisible(
 export function validateQuestion(
   question: Question,
   value: FormValue | undefined,
+  hasBadInput = false,
 ): string | null {
+  // Браузер віддає '' для некоректного введення в type="number" (наприклад, «-»).
+  if (question.type === 'number' && hasBadInput) {
+    return numberFormatMessage(question)
+  }
+
   if (isEmpty(question, value)) {
     const mustBeFilled = question.required || question.validation?.atLeastOne
     return mustBeFilled ? requiredMessage(question) : null
@@ -92,14 +104,19 @@ export function validateQuestion(
   return null
 }
 
-/** Перевіряє всі передані питання; у результаті лише поля з помилками. */
+/** Перевіряє всі передані питання (з урахуванням badInputs); у результаті лише поля з помилками. */
 export function validateForm(
   questions: Question[],
   values: FormValues,
+  badInputs: BadInputs = {},
 ): FormErrors {
   const errors: FormErrors = {}
   for (const question of questions) {
-    const error = validateQuestion(question, values[question.id])
+    const error = validateQuestion(
+      question,
+      values[question.id],
+      badInputs[question.id] === true,
+    )
     if (error !== null) errors[question.id] = error
   }
   return errors
