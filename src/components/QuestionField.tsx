@@ -7,10 +7,18 @@ interface QuestionFieldProps {
   value: FormValue
   error?: string
   onChange: (id: QuestionId, value: FormValue) => void
+  /** Для number: чи зафіксував браузер некоректне введення (validity.badInput). */
+  onBadInputChange?: (id: QuestionId, hasBadInput: boolean) => void
 }
 
 /** Універсальний рендеринг поля за описом питання з конфігурації. */
-function QuestionField({ question, value, error, onChange }: QuestionFieldProps) {
+function QuestionField({
+  question,
+  value,
+  error,
+  onChange,
+  onBadInputChange,
+}: QuestionFieldProps) {
   const fieldId = `field-${question.id}`
   const errorId = `${fieldId}-error`
   const helperId = `${fieldId}-helper`
@@ -201,6 +209,10 @@ function QuestionField({ question, value, error, onChange }: QuestionFieldProps)
             className="question-field__control"
             {...ariaProps}
             onChange={(e) => onChange(question.id, e.target.value)}
+            // onInput спрацьовує й тоді, коли value лишається '' (React onChange — ні).
+            onInput={(e) =>
+              onBadInputChange?.(question.id, e.currentTarget.validity.badInput)
+            }
           />
           {details}
         </div>
