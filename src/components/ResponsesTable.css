@@ -1,0 +1,58 @@
+.responses-table__wrapper {
+  overflow-x: auto;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.responses-table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+}
+
+.responses-table th,
+.responses-table td {
+  padding: 0.625rem 0.875rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.responses-table th {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background-color: var(--color-bg);
+}
+
+.responses-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.responses-table__row {
+  cursor: pointer;
+}
+
+.responses-table__row:hover,
+.responses-table__row:focus-visible {
+  background-color: var(--color-primary-soft);
+}
+
+.responses-table__row:focus-visible {
+  outline-offset: -2px;
+}
+
+.responses-table__date {
+  white-space: nowrap;
+}
+
+/* Підпис лише для читачів екрана. */
+.responses-table__caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

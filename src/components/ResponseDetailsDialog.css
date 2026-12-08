@@ -1,0 +1,90 @@
+/* padding: 0 — щоб клік по самому <dialog> означав лише клік по фону. */
+.response-dialog {
+  width: min(640px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.response-dialog::backdrop {
+  background-color: rgb(31 35 40 / 0.5);
+}
+
+.response-dialog__content {
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.response-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.response-dialog__title {
+  margin: 0;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.response-dialog__close {
+  flex-shrink: 0;
+  padding: 0.375rem 0.875rem;
+  font: inherit;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.response-dialog__close:hover {
+  border-color: var(--color-text-muted);
+}
+
+.response-dialog__section-title {
+  margin: 1.25rem 0 0.75rem;
+  padding-top: 1rem;
+  font-size: 1.0625rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.response-dialog__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.response-dialog__list--story {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.response-dialog__item dt {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.response-dialog__item dd {
+  margin: 0.125rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.response-dialog__item .response-dialog__empty {
+  color: var(--color-text-muted);
+}
+
+.response-dialog__story {
+  white-space: pre-wrap;
+}
+
+/* Сторінка під відкритим вікном не прокручується. */
+:root:has(.response-dialog[open]) {
+  overflow: hidden;
+}
