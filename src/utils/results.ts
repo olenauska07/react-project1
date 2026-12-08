@@ -11,6 +11,7 @@ import type { FormValues } from './validation.ts'
 
 export type PetFilter = PetType | 'all'
 export type DateSort = 'newest' | 'oldest'
+export type ViewMode = 'table' | 'cards'
 
 export interface ResponseFilters {
   pet: PetFilter

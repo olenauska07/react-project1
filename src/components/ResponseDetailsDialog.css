@@ -76,10 +76,6 @@
   overflow-wrap: anywhere;
 }
 
-.response-dialog__item .response-dialog__empty {
-  color: var(--color-text-muted);
-}
-
 .response-dialog__story {
   white-space: pre-wrap;
 }

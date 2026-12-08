@@ -4,10 +4,10 @@ import { sectionTitles } from '../config/questions.ts'
 import type { SurveyResponse } from '../types/survey.ts'
 import {
   formatSubmittedAt,
-  getPetQuestionDetails,
   getPetTypeLabel,
   getQuestionLabel,
 } from '../utils/results.ts'
+import PetAnswersList from './PetAnswersList.tsx'
 import './ResponseDetailsDialog.css'
 
 interface ResponseDetailsDialogProps {
@@ -15,8 +15,6 @@ interface ResponseDetailsDialogProps {
   /** Викликається після закриття (кнопка, Esc, клік по фону). */
   onClose: () => void
 }
-
-const EMPTY_VALUE = '—'
 
 function ResponseDetailsDialog({ response, onClose }: ResponseDetailsDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -75,16 +73,7 @@ function ResponseDetailsDialog({ response, onClose }: ResponseDetailsDialogProps
         <h3 className="response-dialog__section-title">
           {sectionTitles[response.petType]}
         </h3>
-        <dl className="response-dialog__list">
-          {getPetQuestionDetails(response).map((detail) => (
-            <div key={detail.id} className="response-dialog__item">
-              <dt>{detail.label}</dt>
-              <dd className={detail.value === null ? 'response-dialog__empty' : undefined}>
-                {detail.value ?? EMPTY_VALUE}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <PetAnswersList response={response} />
 
         <dl className="response-dialog__list response-dialog__list--story">
           <div className="response-dialog__item">

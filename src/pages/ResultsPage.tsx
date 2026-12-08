@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ResponseDetailsDialog from '../components/ResponseDetailsDialog.tsx'
+import ResponsesCards from '../components/ResponsesCards.tsx'
 import ResponsesTable from '../components/ResponsesTable.tsx'
 import ResultsToolbar from '../components/ResultsToolbar.tsx'
+import ViewModeSwitch from '../components/ViewModeSwitch.tsx'
+import type { SurveyResponse } from '../types/survey.ts'
 import { loadResponses } from '../utils/storage.ts'
 import { filterResponses, sortResponsesByDate } from '../utils/results.ts'
-import type { DateSort, PetFilter } from '../utils/results.ts'
+import type { DateSort, PetFilter, ViewMode } from '../utils/results.ts'
 import './ResultsPage.css'
 
 function ResultsPage() {
@@ -14,6 +17,7 @@ function ResultsPage() {
   const [pet, setPet] = useState<PetFilter>('all')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<DateSort>('newest')
+  const [view, setView] = useState<ViewMode>('table')
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
   const visibleResponses = sortResponsesByDate(
@@ -22,6 +26,8 @@ function ResultsPage() {
   )
   const selectedResponse =
     responses.find((response) => response.id === selectedId) ?? null
+
+  const selectResponse = (response: SurveyResponse) => setSelectedId(response.id)
 
   const resetFilters = () => {
     setPet('all')
@@ -39,6 +45,8 @@ function ResultsPage() {
         </div>
       ) : (
         <>
+          <ViewModeSwitch view={view} onViewChange={setView} />
+
           <ResultsToolbar
             pet={pet}
             query={query}
@@ -49,10 +57,11 @@ function ResultsPage() {
           />
 
           {visibleResponses.length > 0 ? (
-            <ResponsesTable
-              responses={visibleResponses}
-              onSelect={(response) => setSelectedId(response.id)}
-            />
+            view === 'table' ? (
+              <ResponsesTable responses={visibleResponses} onSelect={selectResponse} />
+            ) : (
+              <ResponsesCards responses={visibleResponses} onSelect={selectResponse} />
+            )
           ) : (
             <div className="results-page__empty" role="status">
               <p>За вибраними фільтрами нічого не знайдено.</p>

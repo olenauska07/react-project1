@@ -1,0 +1,113 @@
+.responses-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.responses-cards > li {
+  display: flex;
+}
+
+.response-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-width: 0;
+  padding: 1rem 1.125rem;
+  background-color: var(--pet-bg);
+  border: 1px solid var(--color-border);
+  border-left: 6px solid var(--pet-accent);
+  border-radius: var(--radius);
+}
+
+.response-card--dog {
+  --pet-bg: var(--pet-dog-bg);
+  --pet-accent: var(--pet-dog-accent);
+}
+
+.response-card--cat {
+  --pet-bg: var(--pet-cat-bg);
+  --pet-accent: var(--pet-cat-accent);
+}
+
+.response-card--other {
+  --pet-bg: var(--pet-other-bg);
+  --pet-accent: var(--pet-other-accent);
+}
+
+.response-card__header {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.response-card__title {
+  margin: 0;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.response-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+}
+
+.response-card__date {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.pet-answers--compact {
+  gap: 0.5rem;
+}
+
+.pet-answers--compact .pet-answers__item dt {
+  font-size: 0.8125rem;
+}
+
+.pet-answers--compact .pet-answers__item dd {
+  font-size: 0.9375rem;
+}
+
+.response-card__story-label {
+  margin: 0 0 0.125rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+/* Уривок історії: не більше 3 рядків. */
+.response-card__story {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.response-card__more {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0.375rem 0.875rem;
+  font: inherit;
+  font-weight: 500;
+  color: var(--color-primary);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.response-card__more:hover {
+  border-color: var(--color-primary);
+}

@@ -11,6 +11,17 @@
   --content-max-width: 960px;
   --radius: 8px;
 
+  /* Кольори тварин: світлий фон, насичений акцент, темний текст (контраст ≥ 4.5:1). */
+  --pet-dog-bg: #e0f2fe;
+  --pet-dog-accent: #7dd3fc;
+  --pet-dog-text: #075985;
+  --pet-cat-bg: #fce7f3;
+  --pet-cat-accent: #f9a8d4;
+  --pet-cat-text: #9d174d;
+  --pet-other-bg: #fef9c3;
+  --pet-other-accent: #fde047;
+  --pet-other-text: #854d0e;
+
   font-family:
     system-ui,
     -apple-system,

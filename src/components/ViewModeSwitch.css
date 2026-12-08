@@ -1,0 +1,28 @@
+.view-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.view-switch__button {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-weight: 500;
+  color: var(--color-text);
+  background-color: transparent;
+  border: 0;
+  border-radius: calc(var(--radius) - 1px);
+  cursor: pointer;
+}
+
+.view-switch__button:hover {
+  background-color: var(--color-bg);
+}
+
+.view-switch__button[aria-pressed='true'] {
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
