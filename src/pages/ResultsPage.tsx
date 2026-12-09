@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import AnalyticsPanel from '../components/AnalyticsPanel.tsx'
 import ResponseDetailsDialog from '../components/ResponseDetailsDialog.tsx'
 import ResponsesCards from '../components/ResponsesCards.tsx'
 import ResponsesTable from '../components/ResponsesTable.tsx'
@@ -38,15 +39,17 @@ function ResultsPage() {
     <section>
       <h1>Результати</h1>
 
-      {responses.length === 0 ? (
+      <ViewModeSwitch view={view} onViewChange={setView} />
+
+      {view === 'analytics' ? (
+        <AnalyticsPanel responses={responses} />
+      ) : responses.length === 0 ? (
         <div className="results-page__empty">
           <p>Ще немає жодної відповіді.</p>
           <Link to="/">Заповнити опитування</Link>
         </div>
       ) : (
         <>
-          <ViewModeSwitch view={view} onViewChange={setView} />
-
           <ResultsToolbar
             pet={pet}
             query={query}
