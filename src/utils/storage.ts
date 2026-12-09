@@ -110,6 +110,11 @@ export function addResponse(response: SurveyResponse): boolean {
   return saveResponses([...loadResponses(), response])
 }
 
+/** Додає кілька відповідей у кінець масиву. Повертає false у разі помилки. */
+export function addResponses(responses: SurveyResponse[]): boolean {
+  return saveResponses([...loadResponses(), ...responses])
+}
+
 /** Видаляє всі відповіді. Повертає false у разі помилки. */
 export function clearResponses(): boolean {
   try {

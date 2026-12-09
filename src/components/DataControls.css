@@ -1,0 +1,61 @@
+.data-controls {
+  margin-bottom: 1rem;
+}
+
+.data-controls__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+
+.data-controls__button {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-weight: 500;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.data-controls__button--primary {
+  color: #ffffff;
+  background-color: var(--color-primary);
+}
+
+.data-controls__button--primary:hover {
+  filter: brightness(0.92);
+}
+
+.data-controls__button--danger {
+  color: var(--color-error);
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+.data-controls__button--danger:hover:not(:disabled) {
+  border-color: var(--color-error);
+}
+
+.data-controls__button:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.data-controls__status {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+}
+
+/* Порожній рядок не займає місця, але лишається в дереві доступності для оголошень. */
+.data-controls__status:empty {
+  margin: 0;
+}
+
+.data-controls__status--success {
+  color: var(--color-success);
+}
+
+.data-controls__status--error {
+  color: var(--color-error);
+}
