@@ -9,6 +9,7 @@ interface ViewModeSwitchProps {
 const viewOptions: { value: ViewMode; label: string }[] = [
   { value: 'table', label: 'Таблиця' },
   { value: 'cards', label: 'Блоки (картки)' },
+  { value: 'analytics', label: 'Аналітика' },
 ]
 
 function ViewModeSwitch({ view, onViewChange }: ViewModeSwitchProps) {
