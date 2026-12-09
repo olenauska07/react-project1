@@ -1,0 +1,65 @@
+/* padding: 0 — щоб клік по самому <dialog> означав лише клік по фону. */
+.confirm-dialog {
+  width: min(440px, calc(100vw - 2rem));
+  padding: 0;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.confirm-dialog::backdrop {
+  background-color: rgb(31 35 40 / 0.5);
+}
+
+.confirm-dialog__content {
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.confirm-dialog__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.confirm-dialog__message {
+  margin: 0 0 1.25rem;
+  color: var(--color-text-muted);
+}
+
+.confirm-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.confirm-dialog__button {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-weight: 500;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.confirm-dialog__button:hover {
+  border-color: var(--color-text-muted);
+}
+
+.confirm-dialog__button--danger {
+  color: #ffffff;
+  background-color: var(--color-error);
+  border-color: var(--color-error);
+}
+
+.confirm-dialog__button--danger:hover {
+  border-color: var(--color-error);
+  filter: brightness(0.92);
+}
+
+/* Сторінка під відкритим вікном не прокручується. */
+:root:has(.confirm-dialog[open]) {
+  overflow: hidden;
+}
