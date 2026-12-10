@@ -9,6 +9,7 @@ import type {
   QuestionId,
   SurveyResponse,
 } from '../types/survey.ts'
+import { generateId } from './id.ts'
 import { isSurveyResponse } from './storage.ts'
 
 /** Скільки тестових відповідей додає одна генерація. */
@@ -285,7 +286,7 @@ export function generateTestResponses({
       indexInType === 0 ? 'empty' : indexInType === 1 ? 'filled' : 'random'
 
     const base = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       submittedAt: randomDate(random, now, dayOffsets[index]).toISOString(),
       respondentName: names[index],
       funnyStory: pick(random, FUNNY_STORIES[petType]),

@@ -7,6 +7,7 @@ import type {
   QuestionSection,
   SurveyResponse,
 } from '../types/survey.ts'
+import { generateId } from './id.ts'
 import { isSurveyResponse } from './storage.ts'
 import { isQuestionVisible } from './validation.ts'
 import type { BadInputs, FormValue, FormValues } from './validation.ts'
@@ -126,7 +127,7 @@ export function buildResponse(
   values: FormValues,
   now: Date = new Date(),
 ): SurveyResponse | null {
-  return buildCandidate(values, crypto.randomUUID(), now.toISOString())
+  return buildCandidate(values, generateId(), now.toISOString())
 }
 
 /** Відредагований запис: id і submittedAt з original, решта з values. null, якщо дані не валідні за схемою. */
