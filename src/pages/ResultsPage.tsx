@@ -136,6 +136,8 @@ function ResultsPage() {
           key={selectedResponse.id}
           response={selectedResponse}
           onClose={() => setSelectedId(null)}
+          onEdit={() => {}}
+          onDelete={() => false}
         />
       )}
     </section>
