@@ -84,3 +84,48 @@
 :root:has(.response-dialog[open]) {
   overflow: hidden;
 }
+
+.response-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.response-dialog__action {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-weight: 500;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.response-dialog__action--primary {
+  color: #ffffff;
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.response-dialog__action--primary:hover {
+  filter: brightness(0.95);
+}
+
+.response-dialog__action--danger {
+  color: var(--color-error);
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+.response-dialog__action--danger:hover {
+  border-color: var(--color-error);
+}
+
+.response-dialog__error {
+  margin: 0.75rem 0 0;
+  font-weight: 500;
+  color: var(--color-error);
+}

@@ -9,7 +9,7 @@ import type {
 } from '../types/survey.ts'
 import { isSurveyResponse } from './storage.ts'
 import { isQuestionVisible } from './validation.ts'
-import type { FormValue, FormValues } from './validation.ts'
+import type { BadInputs, FormValue, FormValues } from './validation.ts'
 
 const SECTION_ORDER: QuestionSection[] = [
   'common_start',
@@ -88,10 +88,11 @@ const toStoredAnswer = (
   return text === '' && !question.required ? null : text
 }
 
-/** Будує SurveyResponse лише з питань секції обраної тварини; null, якщо дані не валідні за схемою. */
-export function buildResponse(
+/** Запис лише з питань секції обраної тварини; null, якщо дані не валідні за схемою. */
+function buildCandidate(
   values: FormValues,
-  now: Date = new Date(),
+  id: string,
+  submittedAt: string,
 ): SurveyResponse | null {
   const petType = getSelectedPetType(values)
   if (petType === null) return null
@@ -109,8 +110,8 @@ export function buildResponse(
   }
 
   const candidate: unknown = {
-    id: crypto.randomUUID(),
-    submittedAt: now.toISOString(),
+    id,
+    submittedAt,
     respondentName: text('respondentName'),
     petType,
     petAnswers,
@@ -118,4 +119,82 @@ export function buildResponse(
   }
 
   return isSurveyResponse(candidate) ? candidate : null
+}
+
+/** Будує новий SurveyResponse лише з питань секції обраної тварини; null, якщо дані не валідні за схемою. */
+export function buildResponse(
+  values: FormValues,
+  now: Date = new Date(),
+): SurveyResponse | null {
+  return buildCandidate(values, crypto.randomUUID(), now.toISOString())
+}
+
+/** Відредагований запис: id і submittedAt з original, решта з values. null, якщо дані не валідні за схемою. */
+export function buildEditedResponse(
+  values: FormValues,
+  original: SurveyResponse,
+): SurveyResponse | null {
+  return buildCandidate(values, original.id, original.submittedAt)
+}
+
+/** Значення форми з наявного запису: рядки як є, числа → String, null → ключ відсутній, масиви → копія. */
+export function responseToFormValues(response: SurveyResponse): FormValues {
+  const values: FormValues = {
+    respondentName: response.respondentName,
+    petType: response.petType,
+    funnyStory: response.funnyStory,
+  }
+
+  for (const [key, answer] of Object.entries(response.petAnswers)) {
+    const id = key as QuestionId
+    if (Array.isArray(answer)) values[id] = [...answer]
+    else if (typeof answer === 'number') values[id] = String(answer)
+    else if (typeof answer === 'string') values[id] = answer
+  }
+
+  return values
+}
+
+/** Нормалізоване значення для порівняння: '' і [] = відсутнє, checkbox — як множина. */
+const comparable = (value: FormValue | undefined): string => {
+  if (Array.isArray(value)) {
+    return value.length === 0 ? '' : JSON.stringify(value.toSorted())
+  }
+  return value === undefined || value === '' ? '' : JSON.stringify(value)
+}
+
+/** Чи відрізняються значення форми від початкових (checkbox порівнюються як множини, '' = відсутнє значення). */
+export function isFormDirty(initial: FormValues, current: FormValues): boolean {
+  const ids = new Set([...Object.keys(initial), ...Object.keys(current)])
+  return [...ids].some(
+    (id) =>
+      comparable(initial[id as QuestionId]) !==
+      comparable(current[id as QuestionId]),
+  )
+}
+
+/** Лишає позначки badInput лише для полів, які видно у формі з nextValues. */
+export function pruneBadInputs(
+  badInputs: BadInputs,
+  nextValues: FormValues,
+): BadInputs {
+  const activeIds = new Set(getActiveQuestions(nextValues).map((q) => q.id))
+  const next: BadInputs = {}
+  for (const key of Object.keys(badInputs) as QuestionId[]) {
+    if (activeIds.has(key)) next[key] = true
+  }
+  return next
+}
+
+/** Ставить або знімає позначку badInput поля; повертає той самий об'єкт, якщо нічого не змінилося. */
+export function setBadInput(
+  badInputs: BadInputs,
+  id: QuestionId,
+  hasBadInput: boolean,
+): BadInputs {
+  if ((badInputs[id] === true) === hasBadInput) return badInputs
+  const next = { ...badInputs }
+  if (hasBadInput) next[id] = true
+  else delete next[id]
+  return next
 }
