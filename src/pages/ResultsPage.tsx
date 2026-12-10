@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import AnalyticsPanel from '../components/AnalyticsPanel.tsx'
 import DataControls from '../components/DataControls.tsx'
 import type { DataStatus } from '../components/DataControls.tsx'
+import EditResponseDialog from '../components/EditResponseDialog.tsx'
 import ResponseDetailsDialog from '../components/ResponseDetailsDialog.tsx'
 import ResponsesCards from '../components/ResponsesCards.tsx'
 import ResponsesTable from '../components/ResponsesTable.tsx'
@@ -10,21 +11,31 @@ import ResultsToolbar from '../components/ResultsToolbar.tsx'
 import ViewModeSwitch from '../components/ViewModeSwitch.tsx'
 import type { SurveyResponse } from '../types/survey.ts'
 import { generateTestResponses, SEED_COUNT } from '../utils/seed.ts'
-import { addResponses, clearResponses, loadResponses } from '../utils/storage.ts'
+import {
+  addResponses,
+  clearResponses,
+  deleteResponse,
+  loadResponses,
+  updateResponse,
+} from '../utils/storage.ts'
 import { filterResponses, sortResponsesByDate } from '../utils/results.ts'
 import type { DateSort, PetFilter, ViewMode } from '../utils/results.ts'
 import './ResultsPage.css'
 
 const STORAGE_HINT = 'Перевірте, чи доступне сховище браузера.'
 
+/** Що показує вибрана анкета: перегляд чи форму редагування. */
+type DialogMode = 'details' | 'edit'
+
 function ResultsPage() {
-  // Сховище читається під час монтування та після генерації чи очищення.
+  // Сховище читається під час монтування та після генерації, очищення, редагування чи видалення.
   const [responses, setResponses] = useState(loadResponses)
   const [pet, setPet] = useState<PetFilter>('all')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<DateSort>('newest')
   const [view, setView] = useState<ViewMode>('table')
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [dialogMode, setDialogMode] = useState<DialogMode>('details')
   const [dataStatus, setDataStatus] = useState<DataStatus | null>(null)
 
   const visibleResponses = sortResponsesByDate(
@@ -34,7 +45,10 @@ function ResultsPage() {
   const selectedResponse =
     responses.find((response) => response.id === selectedId) ?? null
 
-  const selectResponse = (response: SurveyResponse) => setSelectedId(response.id)
+  const selectResponse = (response: SurveyResponse) => {
+    setSelectedId(response.id)
+    setDialogMode('details')
+  }
 
   const resetFilters = () => {
     setPet('all')
@@ -77,6 +91,31 @@ function ResultsPage() {
     resetFilters()
     setSelectedId(null)
     setDataStatus({ kind: 'success', text: 'Усі відповіді видалено.' })
+  }
+
+  // Фільтри, пошук, сортування й режим після редагування чи видалення не змінюються.
+  const handleEditSave = (updated: SurveyResponse): boolean => {
+    if (!updateResponse(updated)) return false
+
+    setResponses(loadResponses())
+    setDialogMode('details')
+    setDataStatus({
+      kind: 'success',
+      text: `Зміни в анкеті «${updated.respondentName}» збережено.`,
+    })
+    return true
+  }
+
+  const handleDelete = (response: SurveyResponse): boolean => {
+    if (!deleteResponse(response.id)) return false
+
+    setResponses(loadResponses())
+    setSelectedId(null)
+    setDataStatus({
+      kind: 'success',
+      text: `Анкету «${response.respondentName}» видалено.`,
+    })
+    return true
   }
 
   return (
@@ -131,15 +170,23 @@ function ResultsPage() {
         </>
       )}
 
-      {selectedResponse && (
-        <ResponseDetailsDialog
-          key={selectedResponse.id}
-          response={selectedResponse}
-          onClose={() => setSelectedId(null)}
-          onEdit={() => {}}
-          onDelete={() => false}
-        />
-      )}
+      {selectedResponse &&
+        (dialogMode === 'edit' ? (
+          <EditResponseDialog
+            key={selectedResponse.id}
+            response={selectedResponse}
+            onSave={handleEditSave}
+            onCancel={() => setDialogMode('details')}
+          />
+        ) : (
+          <ResponseDetailsDialog
+            key={selectedResponse.id}
+            response={selectedResponse}
+            onClose={() => setSelectedId(null)}
+            onEdit={() => setDialogMode('edit')}
+            onDelete={() => handleDelete(selectedResponse)}
+          />
+        ))}
     </section>
   )
 }
