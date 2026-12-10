@@ -115,6 +115,33 @@ export function addResponses(responses: SurveyResponse[]): boolean {
   return saveResponses([...loadResponses(), ...responses])
 }
 
+/**
+ * Замінює запис із тим самим id на updated (позиція в масиві зберігається).
+ * false, якщо updated не проходить isSurveyResponse, запису з таким id немає
+ * або збереження не вдалося. Інші записи не змінюються.
+ */
+export function updateResponse(updated: SurveyResponse): boolean {
+  if (!isSurveyResponse(updated)) return false
+
+  const responses = loadResponses()
+  const index = responses.findIndex((response) => response.id === updated.id)
+  if (index === -1) return false
+
+  return saveResponses(responses.with(index, updated))
+}
+
+/**
+ * Видаляє запис за id. false, якщо запису немає або збереження не вдалося.
+ * Інші записи та їхній порядок не змінюються.
+ */
+export function deleteResponse(id: string): boolean {
+  const responses = loadResponses()
+  const next = responses.filter((response) => response.id !== id)
+  if (next.length === responses.length) return false
+
+  return saveResponses(next)
+}
+
 /** Видаляє всі відповіді. Повертає false у разі помилки. */
 export function clearResponses(): boolean {
   try {
