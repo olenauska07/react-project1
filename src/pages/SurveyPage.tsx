@@ -1,14 +1,14 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import QuestionField from '../components/QuestionField.tsx'
-import { sectionTitles } from '../config/questions.ts'
-import type { Question, QuestionId } from '../types/survey.ts'
+import SurveyFields from '../components/SurveyFields.tsx'
+import type { QuestionId } from '../types/survey.ts'
 import { addResponse } from '../utils/storage.ts'
 import {
   applyFieldChange,
   buildResponse,
   getActiveQuestions,
-  getSelectedPetType,
+  pruneBadInputs,
+  setBadInput,
 } from '../utils/surveyForm.ts'
 import { validateForm } from '../utils/validation.ts'
 import type { BadInputs, FormValue, FormValues } from '../utils/validation.ts'
@@ -24,7 +24,6 @@ function SurveyPage() {
   const [status, setStatus] = useState<SubmitStatus>('idle')
 
   const activeQuestions = getActiveQuestions(values)
-  const petType = getSelectedPetType(values)
 
   // Помилки похідні: показуються після першої спроби надіслати й оновлюються на льоту.
   const errors = submitted
@@ -37,24 +36,11 @@ function SurveyPage() {
     setStatus('idle')
 
     // Поля, що зникли з форми (зміна тварини, visibleWhen), повертаються «чистими».
-    const activeIds = new Set(getActiveQuestions(nextValues).map((q) => q.id))
-    setBadInputs((prev) => {
-      const next: BadInputs = {}
-      for (const key of Object.keys(prev) as QuestionId[]) {
-        if (activeIds.has(key)) next[key] = true
-      }
-      return next
-    })
+    setBadInputs((prev) => pruneBadInputs(prev, nextValues))
   }
 
   const handleBadInputChange = (id: QuestionId, hasBadInput: boolean) => {
-    setBadInputs((prev) => {
-      if ((prev[id] === true) === hasBadInput) return prev
-      const next = { ...prev }
-      if (hasBadInput) next[id] = true
-      else delete next[id]
-      return next
-    })
+    setBadInputs((prev) => setBadInput(prev, id, hasBadInput))
     setStatus('idle')
   }
 
@@ -85,19 +71,6 @@ function SurveyPage() {
     setStatus('success')
   }
 
-  const renderField = (question: Question) => (
-    <QuestionField
-      key={question.id}
-      question={question}
-      value={values[question.id] ?? (question.type === 'checkbox' ? [] : '')}
-      error={errors[question.id]}
-      onChange={handleChange}
-      onBadInputChange={handleBadInputChange}
-    />
-  )
-
-  const petQuestions = activeQuestions.filter((q) => q.section === petType)
-
   return (
     <section>
       <h1>Опитування про домашніх тварин</h1>
@@ -116,25 +89,12 @@ function SurveyPage() {
           — обов'язкове поле
         </p>
 
-        {activeQuestions
-          .filter((q) => q.section === 'common_start')
-          .map(renderField)}
-
-        {petType && (
-          <section
-            className="survey-form__section"
-            aria-labelledby={`section-${petType}`}
-          >
-            <h2 id={`section-${petType}`} className="survey-form__section-title">
-              {sectionTitles[petType]}
-            </h2>
-            {petQuestions.map(renderField)}
-          </section>
-        )}
-
-        {activeQuestions
-          .filter((q) => q.section === 'common_end')
-          .map(renderField)}
+        <SurveyFields
+          values={values}
+          errors={errors}
+          onChange={handleChange}
+          onBadInputChange={handleBadInputChange}
+        />
 
         <button type="submit" className="survey-form__submit">
           Надіслати
