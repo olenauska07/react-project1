@@ -1,0 +1,56 @@
+/* padding: 0 — щоб клік по самому <dialog> означав лише клік по фону. */
+.edit-dialog {
+  width: min(640px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.edit-dialog::backdrop {
+  background-color: rgb(31 35 40 / 0.5);
+}
+
+/* Форма займає весь діалог: без власної рамки й обмеження ширини. */
+.edit-dialog .edit-dialog__form {
+  max-width: none;
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 0;
+  border-radius: 0;
+}
+
+.edit-dialog__title {
+  margin: 0;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.edit-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.edit-dialog__cancel {
+  padding: 0.625rem 1.25rem;
+  font: inherit;
+  font-weight: 500;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.edit-dialog__cancel:hover {
+  border-color: var(--color-text-muted);
+}
+
+/* Сторінка під відкритим вікном не прокручується. */
+:root:has(.edit-dialog[open]) {
+  overflow: hidden;
+}
